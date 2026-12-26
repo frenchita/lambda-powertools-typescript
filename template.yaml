@@ -1,0 +1,29 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Lambda Powertools TypeScript demo
+
+Resources:
+  DemoLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /aws/lambda/${AWS::StackName}
+      RetentionInDays: 7
+
+  DemoFunction:
+    Type: AWS::Serverless::Function
+    DependsOn: DemoLogGroup
+    Properties:
+      FunctionName: !Ref AWS::StackName
+      CodeUri: .
+      Handler: handler.handler
+      Runtime: nodejs24.x
+      Tracing: Active
+      Environment:
+        Variables:
+          POWERTOOLS_SERVICE_NAME: powertools-demo
+          POWERTOOLS_METRICS_NAMESPACE: PowertoolsDemo
+    Metadata:
+      BuildMethod: esbuild
+      BuildProperties:
+        EntryPoints:
+          - src/handler.ts
